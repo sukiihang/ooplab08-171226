@@ -2,6 +2,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Set;
 import java.util.Iterator;
+import java.util.Comparator;
 
 public class mySet<E> implements Set<E>{
     private final HashMap<E, Boolean> map;
@@ -80,16 +81,50 @@ public class mySet<E> implements Set<E>{
 
     @Override
     public Object[] toArray() {
-        return null;
+        return map.keySet().toArray();
     }
 
     @Override
     public <T> T[] toArray(T[] a) {
-        return null;
+        return map.keySet().toArray(a);
     }
 
     @Override
     public String toString() {
         return map.keySet().toString();
+    }
+
+    public static <E> Comparator<Set<E>> setComparator(Comparator<E> cmp) {
+        return new SetComparator<>(cmp);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Set)) {
+            return false;
+        }
+        Set<?> other = (Set<?>) o;
+        if (this.size() != other.size()) {
+            return false;
+        }
+        try {
+            return this.containsAll(other);
+        } catch (ClassCastException | NullPointerException unused) {
+            return false;
+        }
+    }
+
+    @Override
+    public int hashCode() {
+        int h = 0;
+        for (E e : this) {
+            if (e != null) {
+                h += e.hashCode();
+            }
+        }
+        return h;
     }
 }

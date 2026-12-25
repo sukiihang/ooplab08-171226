@@ -1,72 +1,63 @@
+import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Iterator;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 
 public class Main {
     public static void main(String[] args) {
-        mySet<String> set = new mySet<>();
+        // 1. สร้างและใช้งาน mySet พื้นฐาน
+        Set<String> setA = new mySet<>();
+        setA.add("banana");
+        setA.add("cat");
+        setA.add("cat"); // ค่าซ้ำ จะไม่ถูกเพิ่มเข้าไป
 
-        // 1. ทดสอบสถานะเริ่มต้น (isEmpty, size)
-        IO.println("=== 1. Initial State ===");
-        IO.println("isEmpty: " + set.isEmpty()); // true
-        IO.println("size: " + set.size());       // 0
+        Set<String> setB = new mySet<>();
+        setB.addAll(Arrays.asList("apple", "dog"));
 
-        // 2. ทดสอบ add() รวมถึงกรณีเพิ่มค่าซ้ำ
-        IO.println("\n=== 2. add() ===");
-        IO.println("add Apple: " + set.add("Apple"));     // true
-        IO.println("add Banana: " + set.add("Banana"));   // true
-        IO.println("add Cherry: " + set.add("Cherry"));   // true
-        IO.println("add Apple ซ้ำ: " + set.add("Apple")); // false
-        IO.println("Set: " + set);
-        IO.println("size: " + set.size());                // 3
-        IO.println("isEmpty: " + set.isEmpty());          // false
+        Set<String> setC = new mySet<>();
+        setC.addAll(Arrays.asList("ant", "bat", "cow"));
 
-        // 3. ทดสอบ contains()
-        IO.println("\n=== 3. contains() ===");
-        IO.println("contains Banana: " + set.contains("Banana")); // true
-        IO.println("contains Mango: " + set.contains("Mango"));   // false
+        Set<String> setD = new mySet<>();
+        setD.addAll(Arrays.asList("Cat", "banana"));
 
-        // 4. ทดสอบ iterator()
-        IO.println("\n=== 4. iterator() ===");
-        Iterator<String> it = set.iterator();
-        IO.print("Elements: ");
-        while (it.hasNext()) {
-            IO.print(it.next() + " ");
+        Set<String> setE = new mySet<>();
+        setE.add("zebra");
+
+        System.out.println("=== 1. ทดสอบ mySet พื้นฐาน ===");
+        System.out.println("setA: " + setA + " (size = " + setA.size() + ")");
+        System.out.println("setA มี 'cat' หรือไม่: " + setA.contains("cat"));
+        System.out.println("setA.equals(setD): " + setA.equals(setD)); // false เพราะ "cat" != "Cat"
+
+        // ตัวอย่าง Union (รวมเซต)
+        Set<String> union = new mySet<>();
+        union.addAll(setA);
+        union.addAll(setB);
+        System.out.println("setA U setB: " + union);
+
+        // 2. ทดสอบ ShortlexComparator เดี่ยวๆ
+        System.out.println("\n=== 2. ทดสอบ ShortlexComparator ===");
+        Comparator<String> shortlex = new ShortlexComparator();
+        List<String> words = new ArrayList<>(Arrays.asList("banana", "Dog", "cat", "a", "apple", "ant"));
+        words.sort(shortlex);
+        System.out.println("เรียงคำด้วย Shortlex: " + words);
+
+        // 3. ทดสอบ SetComparator ร่วมกับ ShortlexComparator
+        System.out.println("\n=== 3. ทดสอบ SetComparator ===");
+        Comparator<Set<String>> setCmp = mySet.setComparator(shortlex);
+
+        // เปรียบเทียบทีละคู่
+        System.out.println("compare(setE, setA) [size 1 vs 2]: " + setCmp.compare(setE, setA));
+        System.out.println("compare(setA, setB) [size 2 เท่ากัน]: " + setCmp.compare(setA, setB));
+        System.out.println("compare(setA, setD) [cat vs Cat]: " + setCmp.compare(setA, setD));
+
+        // นำเซตหลายๆ ตัวมาเรียงลำดับด้วย SetComparator
+        List<Set<String>> listOfSets = new ArrayList<>(Arrays.asList(setC, setB, setA, setE));
+        listOfSets.sort(setCmp);
+
+        System.out.println("\nลำดับของเซตหลังเรียงด้วย SetComparator + Shortlex:");
+        for (Set<String> s : listOfSets) {
+            System.out.println("  size=" + s.size() + " -> " + s);
         }
-        IO.println();
-
-        // 5. ทดสอบ remove()
-        IO.println("\n=== 5. remove() ===");
-        IO.println("remove Banana: " + set.remove("Banana")); // true
-        IO.println("remove Mango: " + set.remove("Mango"));   // false
-        IO.println("Set หลังลบ: " + set);
-
-        // 6. ทดสอบ addAll()
-        IO.println("\n=== 6. addAll() ===");
-        List<String> moreFruits = Arrays.asList("Cherry", "Date", "Elderberry");
-        IO.println("addAll [Cherry, Date, Elderberry]: " + set.addAll(moreFruits)); // true
-        IO.println("Set: " + set);
-
-        // 7. ทดสอบ containsAll()
-        IO.println("\n=== 7. containsAll() ===");
-        IO.println("containsAll [Apple, Date]: " + set.containsAll(Arrays.asList("Apple", "Date")));   // true
-        IO.println("containsAll [Apple, Mango]: " + set.containsAll(Arrays.asList("Apple", "Mango"))); // false
-
-        // 8. ทดสอบ retainAll() (เก็บไว้เฉพาะสมาชิกที่ซ้ำกัน)
-        IO.println("\n=== 8. retainAll() ===");
-        IO.println("retainAll [Apple, Cherry, Mango]: " + set.retainAll(Arrays.asList("Apple", "Cherry", "Mango"))); // true
-        IO.println("Set หลัง retainAll: " + set); // [Apple, Cherry]
-
-        // 9. ทดสอบ removeAll()
-        IO.println("\n=== 9. removeAll() ===");
-        IO.println("removeAll [Cherry, Mango]: " + set.removeAll(Arrays.asList("Cherry", "Mango"))); // true
-        IO.println("Set หลัง removeAll: " + set); // [Apple]
-
-        // 10. ทดสอบ clear()
-        IO.println("\n=== 10. clear() ===");
-        set.clear();
-        IO.println("Set หลัง clear: " + set);   // []
-        IO.println("isEmpty: " + set.isEmpty()); // true
-        IO.println("size: " + set.size());       // 0
     }
 }
